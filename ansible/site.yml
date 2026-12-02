@@ -1,0 +1,108 @@
+---
+- name: Install and configure ClickHouse
+  hosts: clickhouse
+  become: true
+  tags: clickhouse
+  tasks:
+    - name: Download ClickHouse deb packages
+      ansible.builtin.get_url:
+        url: "https://packages.clickhouse.com/deb/pool/main/c/{{ item }}/{{ item }}_23.3.8.21_amd64.deb"
+        dest: "/tmp/{{ item }}.deb"
+        mode: '0644'
+      loop:
+        - clickhouse-common-static
+        - clickhouse-server
+        - clickhouse-client
+
+    - name: Install ClickHouse packages
+      ansible.builtin.apt:
+        deb: "/tmp/{{ item }}.deb"
+      loop:
+        - clickhouse-common-static
+        - clickhouse-server
+        - clickhouse-client
+
+    - name: Ensure ClickHouse service is enabled and started
+      ansible.builtin.service:
+        name: clickhouse-server
+        state: started
+        enabled: true
+
+
+- name: Install and configure Vector
+  hosts: vector
+  become: true
+  tags: vector
+  tasks:
+    - name: Download Vector deb package
+      ansible.builtin.get_url:
+        url: "https://packages.timber.io/vector/0.33.0/vector_0.33.0-1_amd64.deb"
+        dest: "/tmp/vector.deb"
+        mode: '0644'
+
+    - name: Install Vector
+      ansible.builtin.apt:
+        deb: "/tmp/vector.deb"
+
+    - name: Deploy Vector config
+      ansible.builtin.template:
+        src: templates/vector.toml.j2
+        dest: /etc/vector/vector.toml
+        mode: '0644'
+      notify: Restart Vector
+
+    - name: Ensure Vector service is enabled and started
+      ansible.builtin.service:
+        name: vector
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart Vector
+      ansible.builtin.service:
+        name: vector
+        state: restarted
+
+
+- name: Install and configure Lighthouse
+  hosts: lighthouse
+  become: true
+  tags: lighthouse
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Download Lighthouse archive
+      ansible.builtin.get_url:
+        url: https://github.com/VKCOM/lighthouse/archive/refs/heads/master.zip
+        dest: /tmp/lighthouse.zip
+        mode: '0644'
+
+    - name: Unarchive Lighthouse to /var/www/html
+      ansible.builtin.unarchive:
+        src: /tmp/lighthouse.zip
+        dest: /var/www/html/
+        remote_src: true
+        creates: /var/www/html/lighthouse-master/index.html
+
+    - name: Deploy Nginx config for Lighthouse
+      ansible.builtin.template:
+        src: templates/lighthouse.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+      notify: Reload Nginx
+
+    - name: Ensure Nginx is running and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
