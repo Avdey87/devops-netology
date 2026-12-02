@@ -1,9 +1,13 @@
-[sources.my_source_id]
-  type = "demo_logs"
-  format = "json"
-  interval = 1
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
 
-[sinks.my_sink_id]
-  type = "console"
-  inputs = ["my_source_id"]
-  encoding.codec = "json"
+    root /var/www/html/lighthouse-master;
+    index index.html;
+
+    server_name _;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
