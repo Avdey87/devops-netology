@@ -1,0 +1,17 @@
+all:
+  children:
+    clickhouse:
+      hosts:
+        clickhouse-01:
+          ansible_host: 89.169.136.88
+          ansible_user: ubuntu
+    vector:
+      hosts:
+        vector-01:
+          ansible_host: 84.252.131.67
+          ansible_user: ubuntu
+    lighthouse:
+      hosts:
+        lighthouse-01:
+          ansible_host: 46.21.246.47
+          ansible_user: ubuntu
