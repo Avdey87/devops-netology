@@ -1,0 +1,4 @@
+ansible/
+my_own_namespace/
+test_collection_run/
+*.tar.gz
