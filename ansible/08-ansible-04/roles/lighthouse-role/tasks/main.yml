@@ -1,2 +1,32 @@
 ---
-# tasks file for roles/lighthouse-role
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Download Lighthouse archive
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_repo_url }}"
+    dest: /tmp/lighthouse.zip
+    mode: '0644'
+
+- name: Unarchive Lighthouse
+  ansible.builtin.unarchive:
+    src: /tmp/lighthouse.zip
+    dest: /var/www/html/
+    remote_src: true
+    creates: "{{ lighthouse_web_root }}"
+
+- name: Deploy Nginx config
+  ansible.builtin.template:
+    src: lighthouse.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: '0644'
+  notify: Reload Nginx
+
+- name: Ensure Nginx is running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

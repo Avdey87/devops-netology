@@ -1,2 +1,5 @@
 ---
-# handlers file for roles/vector-role
+- name: Restart Vector
+  ansible.builtin.service:
+    name: vector
+    state: restarted

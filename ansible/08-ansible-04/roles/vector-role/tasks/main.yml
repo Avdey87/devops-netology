@@ -1,2 +1,23 @@
 ---
-# tasks file for roles/vector-role
+- name: Download Vector deb package
+  ansible.builtin.get_url:
+    url: "{{ vector_download_url }}"
+    dest: "/tmp/vector.deb"
+    mode: '0644'
+
+- name: Install Vector
+  ansible.builtin.apt:
+    deb: "/tmp/vector.deb"
+
+- name: Deploy Vector config
+  ansible.builtin.template:
+    src: vector.toml.j2
+    dest: /etc/vector/vector.toml
+    mode: '0644'
+  notify: Restart Vector
+
+- name: Ensure Vector service is enabled and started
+  ansible.builtin.service:
+    name: vector
+    state: started
+    enabled: true
