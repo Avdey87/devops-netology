@@ -1,38 +1,23 @@
-Role Name
-=========
+# Vector Role
 
-A brief description of the role goes here.
+Эта роль устанавливает и настраивает сборщик логов Vector.
 
-Requirements
-------------
+## Переменные (Variables)
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+Переменные, доступные для переопределения (в `defaults/main.yml`):
 
-Role Variables
---------------
+| Переменная | Значение по умолчанию | Описание |
+| :--- | :--- | :--- |
+| `vector_version` | `"0.33.0"` | Версия Vector для установки |
+| `vector_arch` | `"amd64"` | Архитектура системы |
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+Внутренние переменные (в `vars/main.yml`):
+- `vector_download_url` — ссылка на скачивание пакета (формируется из версии).
+- `vector_config_path` — путь к файлу конфигурации.
 
-Dependencies
-------------
+## Пример использования (Playbook)
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
-
-Example Playbook
-----------------
-
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
-License
--------
-
-BSD
-
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+```yaml
+- hosts: vector
+  roles:
+    - vector-role

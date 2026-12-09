@@ -13,3 +13,7 @@
   hosts: lighthouse
   roles:
     - lighthouse-role
+  tasks:
+    - name: Show that we can combine roles and tasks
+      ansible.builtin.debug:
+        msg: "Lighthouse successfully deployed via role and tasks combined!"

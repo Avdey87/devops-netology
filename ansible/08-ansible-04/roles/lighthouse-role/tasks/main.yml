@@ -1,7 +1,7 @@
 ---
 - name: Install Nginx
   ansible.builtin.apt:
-    name: nginx
+    name: "{{ nginx_package }}"  # Используем переменную из vars
     state: present
     update_cache: true
 
@@ -21,12 +21,12 @@
 - name: Deploy Nginx config
   ansible.builtin.template:
     src: lighthouse.conf.j2
-    dest: /etc/nginx/sites-available/default
+    dest: "{{ nginx_config_path }}"  # Используем переменную из vars
     mode: '0644'
   notify: Reload Nginx
 
 - name: Ensure Nginx is running
   ansible.builtin.service:
-    name: nginx
+    name: "{{ nginx_package }}"      # Используем переменную из vars
     state: started
     enabled: true

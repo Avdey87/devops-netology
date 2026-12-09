@@ -12,7 +12,7 @@
 - name: Deploy Vector config
   ansible.builtin.template:
     src: vector.toml.j2
-    dest: /etc/vector/vector.toml
+    dest: "{{ vector_config_path }}"
     mode: '0644'
   notify: Restart Vector
 
